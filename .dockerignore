@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment files (never bake secrets into the image)
+.env
+*.env
+
+# Data directories (mounted as volumes in production)
+data/
+
+# Tests
+tests/
+pytest_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+
+# Git
+.git/
+.gitignore
+
+# Dev tools
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker files (don't copy into image)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs
+README.md
+*.md
+docs/
+
+# CI
+.github/
