@@ -3,12 +3,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ─── LLM ─────────────────────────────────────────────────────────────────────
-LLM_MODEL = os.getenv("LLM_MODEL", "deepseek/deepseek-chat")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_API_BASE = os.getenv("LLM_API_BASE", "https://api.deepseek.com/v1")
-LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "2048"))
-LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))
+# ─── GROQ ────────────────────────────────────────────────────────────────────
+GROQ_API_KEYS = [k.strip() for k in os.getenv("GROQ_API_KEYS", "").split(",") if k.strip()]
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_RETRY_WAIT_THRESHOLD = int(os.getenv("GROQ_RETRY_WAIT_THRESHOLD", "5"))
 
 # ─── EMBEDDING ───────────────────────────────────────────────────────────────
 EMBED_MODEL = os.getenv("EMBED_MODEL", "all-MiniLM-L6-v2")

@@ -12,11 +12,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - LLM_MODEL=${LLM_MODEL:-deepseek/deepseek-chat}
-      - LLM_API_KEY=${LLM_API_KEY}
-      - LLM_API_BASE=${LLM_API_BASE:-https://api.deepseek.com/v1}
-      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-2048}
-      - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.2}
+      - GROQ_API_KEYS=${GROQ_API_KEYS}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
       - EMBED_MODEL=${EMBED_MODEL:-all-MiniLM-L6-v2}
       - CHUNK_SIZE=${CHUNK_SIZE:-400}
       - CHUNK_OVERLAP=${CHUNK_OVERLAP:-50}

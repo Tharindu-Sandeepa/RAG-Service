@@ -6,8 +6,8 @@ echo "🚀 RAG Service starting..."
 # ── Pre-flight checks ─────────────────────────────────────────────────────────
 
 # Ensure required env var is set
-if [ -z "$LLM_API_KEY" ]; then
-    echo "❌ ERROR: LLM_API_KEY environment variable is not set."
+if [ -z "$GROQ_API_KEYS" ]; then
+    echo "❌ ERROR: GROQ_API_KEYS environment variable is not set."
     echo "   Set it in your .env file or as a Docker environment variable."
     exit 1
 fi
@@ -16,7 +16,7 @@ fi
 mkdir -p /app/data/uploads /app/data/chroma_db
 
 echo "✅ Environment validated"
-echo "   LLM_MODEL     = ${LLM_MODEL:-deepseek/deepseek-chat}"
+echo "   GROQ_MODEL     = ${GROQ_MODEL:-llama-3.3-70b-versatile}"
 echo "   WORKERS       = ${WORKERS:-4}"
 echo "   PORT          = ${PORT:-8000}"
 echo "   AUTH_ENABLED  = ${API_KEY_ENABLED:-false}"

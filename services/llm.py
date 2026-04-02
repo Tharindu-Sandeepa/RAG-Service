@@ -1,9 +1,9 @@
 import logging
 
-import litellm
+import groq as groq_lib
 from fastapi import HTTPException
 
-from config import LLM_MODEL, LLM_API_KEY, LLM_API_BASE, LLM_MAX_TOKENS, LLM_TEMPERATURE
+from services.groq_client import groq_complete, AllKeysExhaustedError
 
 logger = logging.getLogger(__name__)
 
@@ -59,22 +59,13 @@ async def complete(
         {"role": "user", "content": prompt},
     ]
 
-    # 3. Call LLM (async)
-    selected_model = model or LLM_MODEL
-
+    # 4. Call Groq (async) via key pool
     try:
-        logger.info("Calling LLM (%s) with %d context chunks", selected_model, len(context_chunks))
+        logger.info("Calling Groq with %d context chunks", len(context_chunks))
 
-        response = await litellm.acompletion(
-            model=selected_model,
-            api_key=LLM_API_KEY,
-            api_base=LLM_API_BASE,
-            messages=messages,
-            max_tokens=LLM_MAX_TOKENS,
-            temperature=LLM_TEMPERATURE,
-        )
+        response = await groq_complete(messages=messages, system_prompt=final_system)
 
-        # 4. Build response dict
+        # 5. Build response dict (Groq SDK is OpenAI-compatible)
         result = {
             "id": response.id,
             "model": response.model,
@@ -96,28 +87,31 @@ async def complete(
         }
 
         logger.info(
-            "LLM response received: %d total tokens",
+            "Groq response received: %d total tokens",
             result["usage"]["total_tokens"],
         )
         return result
 
-    except litellm.exceptions.AuthenticationError as e:
-        logger.error("LLM authentication failed: %s", e)
-        raise HTTPException(
-            status_code=401,
-            detail={"error": "LLM authentication failed. Check your API key.", "success": False},
-        )
-    except litellm.exceptions.RateLimitError as e:
-        logger.error("LLM rate limit exceeded: %s", e)
-        raise HTTPException(
-            status_code=429,
-            detail={"error": "LLM rate limit exceeded. Please try again later.", "success": False},
-        )
-    except litellm.exceptions.ServiceUnavailableError as e:
-        logger.error("LLM service unavailable: %s", e)
+    except AllKeysExhaustedError as e:
+        logger.error("All Groq API keys are rate-limited: %s", e)
         raise HTTPException(
             status_code=503,
-            detail={"error": "LLM service is temporarily unavailable.", "success": False},
+            detail={
+                "error": "All Groq API keys are currently rate limited. Try again shortly.",
+                "success": False,
+            },
+        )
+    except groq_lib.AuthenticationError as e:
+        logger.error("Groq authentication failed: %s", e)
+        raise HTTPException(
+            status_code=401,
+            detail={"error": "Groq authentication failed. Check your API key.", "success": False},
+        )
+    except groq_lib.APIStatusError as e:
+        logger.error("Groq API error: %s", e)
+        raise HTTPException(
+            status_code=502,
+            detail={"error": f"Groq API error: {str(e)}", "success": False},
         )
     except Exception as e:
         logger.error("LLM call failed: %s", e, exc_info=True)

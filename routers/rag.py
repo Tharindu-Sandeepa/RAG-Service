@@ -424,7 +424,7 @@ async def prompt_completion_endpoint(
                 "completion": completion,
                 "sources": chunks,
                 "rag_id": rag_id,
-                "model_used": body.model or "deepseek/deepseek-chat",
+                "model_used": body.model or "llama-3.3-70b-versatile",
             },
             "success": True,
         },
